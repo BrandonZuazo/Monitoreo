@@ -1,0 +1,49 @@
+
+
+volumes:
+    grafana_data:
+    prometheus_data:
+
+networks:
+    monitoring:
+      driver: bridge
+
+services:
+    grafana:
+      image: grafana/grafana
+      container_name: grafana
+      restart: unless-stopped
+      ports:
+        - "3000:3000"
+      environment:
+        - GF_SECURITY_ADMIN_USER=admin
+        - GF_SECURITY_ADMIN_PASSWORD=admin
+      volumes:
+        - grafana_data:/var/lib/grafana
+      networks:
+        - monitoring
+
+    prometheus:
+      image: prom/prometheus
+      container_name: prometheus
+      ports:
+        - "9090:9090"
+      restart: unless-stopped
+      volumes:
+        - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+        - prometheus_data:/prometheus
+      networks:
+        - monitoring
+
+    blackbox-exporter:
+      image: prom/blackbox-exporter:latest
+      container_name: blackbox-exporter
+      restart: unless-stopped
+      ports:
+        - "9115:9115"
+      volumes:
+        - ./blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+      command:
+        - "--config.file=/etc/blackbox_exporter/config.yml"
+      networks:
+        - monitoring
