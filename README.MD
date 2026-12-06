@@ -22,3 +22,7 @@ monitoreo/
 ├── docker-compose.yml               
 ├── .gitignore
 └── README.md
+
+## Vista Previa del Dashboard
+
+![Dashboard de Monitoreo en Grafana](Dashboard.png)
